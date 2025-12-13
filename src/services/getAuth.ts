@@ -1,36 +1,44 @@
 import { axiosInstance } from "@/lib/utils";
 import { cookies } from "next/headers";
-import {jwtDecode, JwtPayload } from "jwt-decode";
+import { jwtDecode, JwtPayload } from "jwt-decode";
+import { handleApiError } from "@/lib/errorHandler";
+import { BaseError } from "@/lib/errors";
 
 export const getAuth = async () => {
-  const cookieStore = cookies();
-  const token = cookieStore.get("access_token")?.value;
+	const cookieStore = cookies();
+	const token = cookieStore.get("access_token")?.value;
 
-  if (!token) {
-    return null; // Si no hay token, devuelve null (no autenticado)
-  }
+	if (!token) {
+		return null; // No autenticado
+	}
 
-  // Decodificar el token y tiparlo como JwtPayload
-  const decodedToken = jwtDecode<JwtPayload>(token);
+	// Decodificar el token y tiparlo como JwtPayload
+	const decodedToken = jwtDecode<JwtPayload>(token);
 
-  // Verificar si exp está definido y si ha expirado
-  const currentTime = Math.floor(Date.now() / 1000);
-  if (!decodedToken.exp || decodedToken.exp < currentTime) {
-    return null; // Si el token ha expirado o no tiene exp, devuelve null
-  }
+	// Verificar expiración del token
+	const currentTime = Math.floor(Date.now() / 1000);
+	if (!decodedToken.exp || decodedToken.exp < currentTime) {
+		return null; // Token expirado o sin exp
+	}
 
-  try {
-    const response = await axiosInstance.get("api/get-user-from-token/", {
-      headers: {
-        Authorization: `Bearer ${token}`, // Incluir el token JWT en el encabezado
-      },
-    });
+	const endpoint = "api/get-user-from-token/";
 
-    if (!response) throw new Error("Error fetching user data");
+	try {
+		const response = await axiosInstance.get(endpoint, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+			},
+		});
 
-    return response.data;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
+		if (!response) {
+			throw new Error("Error al obtener los datos del usuario");
+		}
+
+		return response.data;
+	} catch (error) {
+		const err: BaseError = handleApiError(error, endpoint);
+
+		console.error(err);
+		return null;
+	}
 };

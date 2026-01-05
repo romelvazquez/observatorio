@@ -1,15 +1,21 @@
-import { axiosInstance } from "@/lib/utils";
+import { apiClient } from "@/lib/apiClient";
 import { TSLoginSchema } from "@/schemas/user";
 import Cookies from "js-cookie";
+
+interface LoginResponse {
+  access: string;
+  refresh: string;
+}
 
 export const login = async (data: TSLoginSchema) => {
   const { password, username } = data;
 
-  try {
-    const response = await axiosInstance.post("login", { password, username });
+  const response = await apiClient.post<LoginResponse>("login", {
+    password,
+    username,
+  });
 
-    if (!response) throw new Error("Error during login");
-
+  if (response.success) {
     Cookies.set("access_token", response.data.access, {
       secure: true,
       sameSite: "Strict",
@@ -21,9 +27,8 @@ export const login = async (data: TSLoginSchema) => {
       expires: 7,
     });
 
-
     return { success: "Login successful" };
-  } catch (error) {
-    return { error: "Login failed:" };
   }
+
+  return { error: response.error || "Login failed" };
 };

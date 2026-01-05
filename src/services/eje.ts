@@ -1,7 +1,7 @@
 'use server'
 
 import { routes } from "@/constants/routes";
-import { axiosInstance } from "@/lib/utils";
+import { apiClient } from "@/lib/apiClient";
 import {
   TSDeleteEjeSchema,
   TSInsertEjeSchema,
@@ -10,56 +10,47 @@ import {
 import { revalidatePath } from "next/cache";
 
 export const insertEje = async (data: TSInsertEjeSchema) => {
-  const {
-   nombre_eje,esta_activo
-  } = data;
+  const { nombre_eje, esta_activo } = data;
 
+  const response = await apiClient.post("insert-eje", {
+    nombre_eje,
+    esta_activo,
+  });
 
-  try {
-    await axiosInstance.post("insert-eje", {
-      nombre_eje,esta_activo
-    });
-
-    revalidatePath(routes.adminEstadisticas)
+  if (response.success) {
+    revalidatePath(routes.adminEstadisticas);
     return { success: "Eje insertado" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };
 
 export const updateEje = async (data: TSUpdateEjeSchema) => {
-  const {
+  const { id_eje, nombre_eje, esta_activo } = data;
+
+  const response = await apiClient.put("edit-eje", {
     id_eje,
-   nombre_eje,esta_activo
-  } = data;
+    esta_activo,
+    nombre_eje,
+  });
 
-
-  try {
-    await axiosInstance.put("edit-eje", {
-      id_eje,
-     esta_activo,nombre_eje
-    });
-
-    revalidatePath(routes.adminEstadisticas)
-
+  if (response.success) {
+    revalidatePath(routes.adminEstadisticas);
     return { success: "Eje Editado" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };
+
 export const deleteEje = async (data: TSDeleteEjeSchema) => {
   const { id_eje } = data;
 
+  const response = await apiClient.delete(`delete-eje/${id_eje}`);
 
-  try {
-    await axiosInstance.delete(`delete-eje/${id_eje}`
-      
-    );
-
-    revalidatePath(routes.adminEstadisticas)
-
+  if (response.success) {
+    revalidatePath(routes.adminEstadisticas);
     return { success: "Eje Eliminado" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };

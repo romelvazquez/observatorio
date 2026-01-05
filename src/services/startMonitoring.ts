@@ -1,5 +1,11 @@
-import { axiosInstance } from "@/lib/utils"
+import { apiClient } from "@/lib/apiClient";
 
 export const startMonitoring = async (fuenteId: number) => {
-    await axiosInstance.get(`start-monitoring/${fuenteId}`)
-}
+  const response = await apiClient.get(`start-monitoring/${fuenteId}`);
+
+  if (response.success) {
+    return { success: "Monitoreo iniciado" };
+  }
+
+  return { error: response.error };
+};

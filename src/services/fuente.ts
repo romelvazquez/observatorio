@@ -1,7 +1,7 @@
 "use server";
 
 import { routes } from "@/constants/routes";
-import { axiosInstance } from "@/lib/utils";
+import { apiClient } from "@/lib/apiClient";
 import {
   TSDeleteFuenteSchema,
   TSInsertFuenteSchema,
@@ -21,24 +21,23 @@ export const insertFuente = async (data: TSInsertFuenteSchema) => {
     url,
   } = data;
 
+  const response = await apiClient.post("insert-fuente", {
+    editores,
+    frequency,
+    id_eje,
+    is_monitoring,
+    materia,
+    organization,
+    title,
+    url,
+  });
 
-  try {
-    await axiosInstance.post("insert-fuente", {
-      editores,
-      frequency,
-      id_eje,
-      is_monitoring,
-      materia,
-      organization,
-      title,
-      url,
-    });
-
+  if (response.success) {
     revalidatePath(routes.adminFuentes);
     return { success: "Fuente insertada" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };
 
 export const updateFuente = async (data: TSUpdateFuenteSchema) => {
@@ -54,56 +53,55 @@ export const updateFuente = async (data: TSUpdateFuenteSchema) => {
     url,
   } = data;
 
+  const response = await apiClient.put("edit-fuente", {
+    id,
+    editores,
+    frequency,
+    id_eje,
+    is_monitoring,
+    materia,
+    organization,
+    title,
+    url,
+  });
 
-  try {
-    await axiosInstance.put("edit-fuente", {
-      id,
-      editores,
-      frequency,
-      id_eje,
-      is_monitoring,
-      materia,
-      organization,
-      title,
-      url,
-    });
-
+  if (response.success) {
     revalidatePath(routes.adminFuentes);
-
     return { success: "Fuente Editada" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };
+
 export const deleteFuente = async (data: TSDeleteFuenteSchema) => {
   const { id } = data;
 
+  const response = await apiClient.delete(`delete-fuente/${id}`);
 
-  try {
-    await axiosInstance.delete(`delete-fuente/${id}`);
-
+  if (response.success) {
     revalidatePath(routes.adminFuentes);
-
     return { success: "Fuente Eliminada" };
-  } catch (error) {
-    return { error: "Error" };
   }
+
+  return { error: response.error };
 };
 
 export const startMonitoring = async (fuenteId: number) => {
-  try {
-    const resp = await axiosInstance.get(`start-monitoring/${fuenteId}`)
-    return { succes: "Fuente monitoreada" };
-  } catch (error) {
-    return { error: "Error" };
-  }
-};
-export const stopMonitoring = async (fuenteId: number) => {
-  try {
+  const response = await apiClient.get(`start-monitoring/${fuenteId}`);
 
-    const resp = await axiosInstance.get(`stop-monitoring/${fuenteId}`)
-    return { succes: "Monitoreo detenido" };
-  } catch (error) {
-    return { error: "Error" };
+  if (response.success) {
+    return { success: "Fuente monitoreada" };
   }
+
+  return { error: response.error };
+};
+
+export const stopMonitoring = async (fuenteId: number) => {
+  const response = await apiClient.get(`stop-monitoring/${fuenteId}`);
+
+  if (response.success) {
+    return { success: "Monitoreo detenido" };
+  }
+
+  return { error: response.error };
 };
